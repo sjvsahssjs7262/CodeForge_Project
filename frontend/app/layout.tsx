@@ -17,7 +17,7 @@ export const metadata:Metadata={
   metadataBase:new URL(siteUrl),
   title:{default:'CODEFORGE — مساحة عملك لبناء الويب',template:'%s | CODEFORGE'},
   description:'مساحة عمل عربية للمطورين: ارفع مشاريع الويب، استعرض الملفات، حرّر الأكواد، عاين صفحاتك وشغّل مشاريع React وNext.js.',
-  alternates:{canonical:'/'},
+  alternates:{canonical:`${siteUrl}/`},
   applicationName:'CODEFORGE',
   category:'developer tools',
   keywords:['محرر أكواد','معاينة HTML','تشغيل React','Next.js','StackBlitz','محرر ويب عربي','Forge Studio','كاشف أخطاء الكود','تعلّم HTML وCSS','أدوات JSON وCSS','CODEFORGE'],

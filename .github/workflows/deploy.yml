@@ -1,16 +1,20 @@
-name: Deploy to GitHub Pages
+name: Deploy CODEFORGE to GitHub Pages
+
 on:
   push:
     branches: [main]
   pull_request:
   workflow_dispatch:
+
 permissions:
   contents: read
   pages: write
   id-token: write
+
 concurrency:
-  group: pages-${{ github.ref }}
-  cancel-in-progress: true
+  group: github-pages-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -18,30 +22,62 @@ jobs:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
         with:
           node-version-file: frontend/.nvmrc
-      - id: pages
+
+      - name: Configure GitHub Pages
+        id: pages
         if: github.event_name != 'pull_request'
         uses: actions/configure-pages@v5
-      - run: npm install --no-audit --no-fund
-      - run: npm run check
+
+      - name: Verify the expected GitHub Pages address
+        if: github.event_name != 'pull_request'
         env:
-          NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
-          NEXT_PUBLIC_SITE_URL: ${{ steps.pages.outputs.base_url }}
+          ACTUAL_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          ACTUAL_BASE_URL: ${{ steps.pages.outputs.base_url }}
+        run: |
+          EXPECTED_BASE_PATH="/${GITHUB_REPOSITORY#*/}"
+          EXPECTED_BASE_URL="https://${GITHUB_REPOSITORY_OWNER}.github.io${EXPECTED_BASE_PATH}"
+          echo "Pages base path: $ACTUAL_BASE_PATH"
+          echo "Pages base URL:  $ACTUAL_BASE_URL"
+          test "$ACTUAL_BASE_PATH" = "$EXPECTED_BASE_PATH" || {
+            echo "Unexpected GitHub Pages base path; expected $EXPECTED_BASE_PATH" >&2
+            exit 1
+          }
+          test "$ACTUAL_BASE_URL" = "$EXPECTED_BASE_URL" || {
+            echo "Unexpected GitHub Pages URL; expected $EXPECTED_BASE_URL" >&2
+            exit 1
+          }
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Type-check, build, and verify exported assets
+        run: npm run check
+        env:
+          NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
+          NEXT_PUBLIC_SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
           NEXT_PUBLIC_GITHUB_REPO: ${{ github.repository }}
-      - if: github.event_name != 'pull_request'
+
+      - name: Upload GitHub Pages artifact
+        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
           path: frontend/out
+
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.d.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - id: d
+      - name: Deploy to GitHub Pages
+        id: deployment
         uses: actions/deploy-pages@v4

@@ -1,5 +1,5 @@
 /* CODEFORGE service worker: offline support without serving stale app code. */
-const VERSION='codeforge-v1';
+const VERSION='codeforge-v2';
 const STATIC=VERSION+'-static';
 const PAGES=VERSION+'-pages';
 const BASE=new URL('./',self.location).pathname;
