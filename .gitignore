@@ -1,0 +1,12 @@
+node_modules/
+.next/
+out/
+.env
+__pycache__/
+*.pyc
+.venv/
+artifacts/
+.netlify/
+.DS_Store
+*.tsbuildinfo
+.vscode/

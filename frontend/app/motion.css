@@ -1,0 +1,27 @@
+/* Motion layer: restrained, purposeful, and fully disabled for prefers-reduced-motion. */
+.scroll-progress{position:fixed;top:0;right:0;left:0;height:2px;z-index:80;background:var(--ink);transform-origin:right center;transform:scaleX(var(--scroll,0));pointer-events:none;opacity:.55}
+.site-header{transition:box-shadow .25s ease,background-color .25s ease}
+:root[data-scrolled] .site-header{box-shadow:0 10px 30px rgba(20,26,38,.07)}
+@media (prefers-reduced-motion:no-preference){
+  .hero-copy>*{animation:rise .75s cubic-bezier(.2,.7,.2,1) both}
+  .hero-copy>*:nth-child(2){animation-delay:.08s}.hero-copy>*:nth-child(3){animation-delay:.16s}.hero-copy>*:nth-child(4){animation-delay:.24s}.hero-copy>*:nth-child(5){animation-delay:.32s}
+  .hero-art{animation:artIn .9s cubic-bezier(.2,.7,.2,1) .15s both}
+  .art-float{animation:float 6s ease-in-out 1s infinite}
+  main{animation:pageIn .4s ease both}
+  .rv{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.2,1);transition-delay:var(--rv-d,0ms)}
+  .rv.in{opacity:1;transform:none}
+  .button{transition:transform .18s ease,box-shadow .2s ease,background-color .2s ease,border-color .2s ease}.button:active{transform:scale(.97)}
+  .brand-mark{transition:transform .3s cubic-bezier(.2,.7,.2,1)}.brand:hover .brand-mark{transform:rotate(-7deg) scale(1.07)}
+  .format-card,.lr-card{position:relative;overflow:hidden;transition:transform .28s cubic-bezier(.2,.7,.2,1),border-color .25s ease,box-shadow .25s ease}
+  .format-card::after,.lr-card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s ease;background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),rgba(120,132,152,.16),transparent 70%)}
+  @media (hover:hover){.format-card:hover,.lr-card:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(20,26,38,.08)}.format-card:hover::after,.lr-card:hover::after{opacity:1}}
+  details[open]>p,details[open]>pre{animation:rise .3s ease both}
+  .theme-anim,.theme-anim *{transition:background-color .3s ease,color .3s ease,border-color .3s ease!important}
+}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes artIn{from{opacity:0;transform:translateY(22px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes pageIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.97) translateY(6px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}

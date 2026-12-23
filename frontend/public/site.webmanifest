@@ -1,0 +1,62 @@
+{
+  "name": "CODEFORGE",
+  "short_name": "CODEFORGE",
+  "description": "استوديو عربي لبناء مشاريع الويب: محرر ملفات متعددة، معاينة فورية، طرفية ذكية محلية وتعلّم",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "studio/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "id": "studio/",
+  "scope": "./",
+  "orientation": "any",
+  "categories": [
+    "developer",
+    "productivity",
+    "utilities"
+  ],
+  "shortcuts": [
+    {
+      "name": "افتح Forge Studio",
+      "short_name": "Studio",
+      "url": "studio/",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "دليل الاستخدام",
+      "short_name": "الدليل",
+      "url": "guide/",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ]
+}
