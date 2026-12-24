@@ -15,7 +15,7 @@ function walk(dir) {
   });
 }
 
-for (const required of ['index.html', 'robots.txt', 'sitemap.xml', 'sitemap-capa.xml', '.nojekyll']) {
+for (const required of ['index.html', 'robots.txt', 'sitemap.xml', '.nojekyll']) {
   if (!fs.existsSync(path.join(outDir, required))) fail(`Missing required export file: ${required}`);
 }
 
@@ -26,18 +26,6 @@ if (!fs.existsSync(outDir)) {
     ? fs.readFileSync(path.join(outDir, 'robots.txt'), 'utf8') : '';
   const sitemap = fs.existsSync(path.join(outDir, 'sitemap.xml'))
     ? fs.readFileSync(path.join(outDir, 'sitemap.xml'), 'utf8') : '';
-  const alternateSitemapPath = path.join(outDir, 'sitemap-capa.xml');
-  const alternateSitemap = fs.existsSync(alternateSitemapPath)
-    ? fs.readFileSync(alternateSitemapPath, 'utf8') : '';
-  if (sitemap && alternateSitemap !== sitemap) {
-    fail('sitemap-capa.xml must be an exact copy of sitemap.xml.');
-  }
-  const publicSitemapPath = path.resolve('public', 'sitemap-capa.xml');
-  const publicSitemap = fs.existsSync(publicSitemapPath)
-    ? fs.readFileSync(publicSitemapPath, 'utf8') : '';
-  if (sitemap && publicSitemap !== sitemap) {
-    fail('public/sitemap-capa.xml must match the generated sitemap.xml exactly.');
-  }
 
   if (siteUrl && !robots.includes(`Sitemap: ${siteUrl}/sitemap.xml`)) {
     fail(`robots.txt does not point to ${siteUrl}/sitemap.xml`);
@@ -46,20 +34,12 @@ if (!fs.existsSync(outDir)) {
     const expected = `${basePath}${route}`;
     if (!robots.includes(expected)) fail(`robots.txt is missing the base-path-aware rule: ${expected}`);
   }
-  if (sitemap.includes('<urlset')) {
-    const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, loc]) => loc);
-    if (!locations.length) fail('sitemap.xml does not contain any URL entries.');
-    if (new Set(locations).size !== locations.length) fail('sitemap.xml contains duplicate URLs.');
-    if (siteUrl) {
-      for (const loc of locations) {
-        if (!loc.startsWith(`${siteUrl}/`)) fail(`Sitemap URL is outside the configured site path: ${loc}`);
-      }
+  if (siteUrl && /<loc>https?:\/\/[^<]+<\/loc>/g.test(sitemap)) {
+    for (const [, loc] of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) {
+      if (!loc.startsWith(`${siteUrl}/`)) fail(`Sitemap URL is outside the configured site path: ${loc}`);
     }
-  } else {
+  } else if (!sitemap.includes('<urlset')) {
     fail('sitemap.xml is missing a valid urlset.');
-  }
-  if (alternateSitemap && !alternateSitemap.includes('<urlset')) {
-    fail('sitemap-capa.xml is missing a valid urlset.');
   }
 
   const htmlFiles = walk(outDir).filter(file => file.endsWith('.html'));

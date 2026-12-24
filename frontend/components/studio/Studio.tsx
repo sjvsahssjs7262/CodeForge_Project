@@ -11,6 +11,7 @@ import {AGENT_EXAMPLES,runAgent} from '../../lib/forge/agent';
 import {TOOLS,buildDist} from '../../lib/forge/tools';
 import {LEARN} from '../../lib/forge/learn';
 import {deleteProject,listProjects,saveProject} from '../../lib/forge/store';
+import {createBackup,restoreBackup} from '../../lib/forge/backup';
 import {importGitHub} from '../../lib/forge/github';
 import {exportZip,importZip} from '../../lib/forge/zip';
 
@@ -96,6 +97,11 @@ export default function Studio(){
   async function exportZ(){setBusy(true);try{download(await exportZip(files),(name||'project')+'.zip');setNote('تم تنزيل ZIP.');}catch{setNote('تعذر إنشاء ZIP.');}finally{setBusy(false);}}
   async function renameProject(){const v=await askText('اسم المشروع',name);if(v&&v.trim())setName(v.trim());}
   async function refreshList(){try{setList(await listProjects());}catch{}}
+  async function backupAll(){try{if(pid)await saveProject({id:pid,name,files,entry,updatedAt:Date.now()});download(await createBackup(),`codeforge-backup-${new Date().toISOString().slice(0,10)}.json`);setNote('تم تنزيل نسخة احتياطية من كل المشاريع.');}catch{setNote('تعذر إنشاء النسخة الاحتياطية.');}}
+  async function restoreAll(f?:File){if(!f)return;try{const n=await restoreBackup(f);await refreshList();setNote(`تمت استعادة ${n} من المشاريع.`);}catch(e){setNote(e instanceof Error?e.message:'تعذرت الاستعادة.');}}
+  // Save immediately when the tab is hidden, and ask the browser not to evict local storage.
+  useEffect(()=>{if(!ready||!pid)return;const flush=()=>{if(document.visibilityState==='hidden')saveProject({id:pid,name,files,entry,updatedAt:Date.now()}).catch(()=>setSave('error'));};document.addEventListener('visibilitychange',flush);return()=>document.removeEventListener('visibilitychange',flush);},[ready,pid,name,files,entry]);
+  useEffect(()=>{navigator.storage?.persist?.().catch(()=>{});},[]);
   async function createProject(){const v=await askText('اسم المشروع الجديد','مشروع جديد');if(!v)return;const p=newProject(v.trim());await saveProject(p);await refreshList();open(p);setShowProjects(false);}
   async function dupProject(p:Project){const c={...p,id:uid(),name:p.name+' (نسخة)',updatedAt:Date.now()};await saveProject(c);await refreshList();}
   async function delProject(p:Project){if(!(await askYes('حذف المشروع؟',`سيُحذف «${p.name}» نهائياً من هذا الجهاز.`)))return;await deleteProject(p.id);const l=await listProjects();setList(l);if(p.id===pid){if(l[0])open(l[0]);else{const n=newProject('مشروع جديد');await saveProject(n);open(n);setList([n]);}}}
@@ -176,7 +182,8 @@ export default function Studio(){
     {frames.map(f=><iframe key={f.id} title={'فحص '+f.w} srcDoc={f.doc} sandbox="allow-scripts" aria-hidden="true" tabIndex={-1} style={{position:'fixed',left:-99999,top:0,width:f.w,height:800,visibility:'hidden',border:0}}/>)}
     {showProjects&&<div className="modal-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setShowProjects(false);}} onKeyDown={e=>{if(e.key==='Escape')setShowProjects(false);}}><div className="st-modal" role="dialog" aria-modal="true" aria-label="المشاريع"><div className="st-head"><strong>مشاريعي (على هذا الجهاز)</strong><button className="st-btn dark" onClick={createProject}><Plus size={14}/> مشروع جديد</button><button className="st-ic" onClick={()=>setShowProjects(false)} aria-label="إغلاق"><X size={15}/></button></div>
       {list.map(p=><div key={p.id} className={`st-prow${p.id===pid?' cur':''}`}><button onClick={()=>{open(p);setShowProjects(false);}}><b>{p.name}</b><small>{p.files.length} ملفاً · {new Date(p.updatedAt).toLocaleDateString('ar')}</small></button><button className="st-chip" onClick={()=>dupProject(p)}>نسخ</button><button className="st-chip" onClick={()=>delProject(p)}>حذف</button></div>)}
-      <p className="st-mut">المشاريع محفوظة في متصفحك فقط. نزّل ZIP كنسخة احتياطية. <Link href="/learn">قوالب وأمثلة جاهزة</Link></p></div></div>}
+      <div style={{display:'flex',gap:8,flexWrap:'wrap'}}><button className="st-btn" onClick={()=>void backupAll()}><Download size={14}/> نسخ احتياطي للكل</button><label className="st-btn"><Upload size={14}/> استعادة نسخة<input type="file" accept=".json,application/json" hidden onChange={e=>{void restoreAll(e.target.files?.[0]);e.target.value='';}}/></label></div>
+      <p className="st-mut">المشاريع محفوظة في متصفحك فقط، فنزّل نسخة احتياطية بشكل دوري. <Link href="/learn">قوالب وأمثلة جاهزة</Link></p></div></div>}
     {dlg&&<div className="modal-backdrop ask-backdrop" role="presentation" onKeyDown={e=>{if(e.key==='Escape')closeDlg(dlg.kind==='text'?null:false);}}><form className="ask-dialog" role="alertdialog" aria-modal="true" aria-labelledby="st-ask" onSubmit={e=>{e.preventDefault();closeDlg(dlg.kind==='text'?dlg.value:true);}}><h2 id="st-ask">{dlg.title}</h2>{dlg.msg&&<p>{dlg.msg}</p>}{dlg.kind==='text'&&<input autoFocus dir="ltr" value={dlg.value} onChange={e=>setDlg({...dlg,value:e.target.value})} aria-labelledby="st-ask" spellCheck={false}/>}<div className="ask-actions"><button type="button" className="button button-light" onClick={()=>closeDlg(dlg.kind==='text'?null:false)}>إلغاء</button><button type="submit" className="button button-dark" autoFocus={dlg.kind==='yes'}>متابعة</button></div></form></div>}
   </div>;
 }

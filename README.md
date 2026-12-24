@@ -10,8 +10,3 @@
 
 ## محلياً
 `cd frontend && npm install && npm run dev`
-
-## ملفات Sitemap
-- `sitemap.xml` هو ملف Sitemap الأساسي الذي يولّده Next.js.
-- بعد كل بناء إنتاجي، ينشئ السكربت `sitemap-capa.xml` كنسخة مطابقة تماماً من `sitemap.xml` دون تعديل الملف الأصلي.
-- يتحقق `npm run check` من وجود الملفين وتطابق محتواهما وخلو قائمة الروابط من التكرار.

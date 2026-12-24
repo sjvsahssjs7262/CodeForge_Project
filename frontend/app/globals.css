@@ -813,3 +813,17 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 a,button,summary,[role="button"]{touch-action:manipulation}
 .workspace-page{min-height:calc(100dvh - 150px)}
 .content-page{min-height:calc(100dvh - 170px)}
+
+/* Forge accent: one ember colour for primary actions and focus */
+:root{--brand:#b4430e;--brand-ink:#fff}
+:root[data-theme="dark"]{--brand:#ff9a5c;--brand-ink:#1c0f08}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--brand:#ff9a5c;--brand-ink:#1c0f08}}
+html:root .button.button-dark,html:root .st-btn.dark{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+html:root .button.button-dark:hover,html:root .st-btn.dark:hover{filter:brightness(1.08)}
+html:root .brand-mark{background:var(--brand);color:var(--brand-ink)}
+html:root .hero h1 span{background:none;color:var(--brand);-webkit-text-fill-color:currentColor}
+html:root :focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+html:root .hero h1{letter-spacing:0}
+html:root .hero-proof,html:root .format-card p,html:root .format-card small{font-size:13px}
+html:root .hero-proof{flex-wrap:wrap}
+html:root .format-card small{display:block}
